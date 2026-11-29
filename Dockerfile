@@ -1,4 +1,4 @@
-FROM node:26.13.1-slim AS builder
+FROM node:16.20.1-alpine3.18 AS builder
 WORKDIR /app
 COPY package*.json ./
 RUN npm install
