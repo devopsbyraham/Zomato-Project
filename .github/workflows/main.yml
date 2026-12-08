@@ -56,8 +56,8 @@ concurrency:
 # ─────────────────────────────────────────────
 env:
   NODE_VERSION: "22"
-  IMAGE_NAME:  ${{ secrets.DOCKER_USER }}/zomato_new
-  IMAGE_TAG: ${{ github.sha }}
+  IMAGE_NAME: "${{ secrets.DOCKER_USER }}/zomato_new"
+  IMAGE_TAG: "${{ github.sha }}"
 
 jobs:
 
