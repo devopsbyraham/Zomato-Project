@@ -218,18 +218,24 @@ jobs:
           file: Dockerfile
           push: false
           tags: |
+env:
+  IMAGE_NAME: ${{ secrets.DOCKER_USERNAME }}/zomato_new
+  IMAGE_TAG: ${{ github.sha }}
+
+steps:
+      - name: Build Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          tags: |
             ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
             ${{ env.IMAGE_NAME }}:latest
           cache-from: type=local,src=/tmp/.buildx-cache
           cache-to: type=local,dest=/tmp/.buildx-cache-new
           provenance: false
           load: true
-          labels: |
-            org.opencontainers.image.title=Zomato
-            org.opencontainers.image.source=${{ github.repository }}
-            org.opencontainers.image.version=${{ github.sha }}
-            org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.created=${{ github.run_id }}
 
       - name: Update Docker Cache
         run: |
@@ -241,29 +247,3 @@ jobs:
           docker images
           docker image inspect \
             ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
-
-      - name: Login to DockerHub
-        uses: docker/login-action@v3
-        with:
-           username: ${{ secrets.DOCKER_USER }}
-           password: ${{ secrets.DOCKER_PASSWORD }}
-
-      - name: Push Docker Image
-        run: |
-            docker push ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
-            docker push ${{ env.IMAGE_NAME }}:latest
-
-      - name: Smoke Test Container
-        run: |
-          docker run -d \
-            --name zomato-test \
-            -p 3000:3000 \
-            ${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
-          sleep 20
-          docker ps
-          docker logs zomato-test
-
-      - name: Cleanup
-        if: always()
-        run: docker rm -f zomato-test || true
-
